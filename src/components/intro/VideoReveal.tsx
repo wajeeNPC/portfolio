@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { useInView } from 'motion/react'
+import { AnimatePresence, motion, useInView } from 'motion/react'
 import { Pause, Play, RotateCcw, Volume2, VolumeX } from '../../icons'
 import VideoTimeline from './VideoTimeline'
 import VideoDoodles from './VideoDoodles'
 import { cn } from '../../lib/utils'
+import { SITE } from '../../data/site'
+import thumbnail from '../../assets/thumbnail_intro.jpg'
 
 // Picks up the intro video automatically once it's added; a drifting gradient stands in until then.
 const videos = import.meta.glob<string>('../../assets/video/intro.{mp4,webm}', { eager: true, query: '?url', import: 'default' })
@@ -24,14 +26,51 @@ function Control({ label, onClick, children }: { label: string; onClick: () => v
 }
 
 /**
+ * Thumbnail that fully covers the video until it's played: the intro thumbnail image with a
+ * dark round play button in the middle. The whole cover is the button.
+ */
+function VideoCover({ onPlay }: { onPlay: () => void }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onPlay}
+      aria-label={`Play intro video: Hi, I'm ${SITE.firstName}`}
+      initial={false}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className="group absolute inset-0 z-10 cursor-pointer overflow-hidden bg-[#fdf1e6]"
+    >
+      {/* The image has its own dark frame around a rounded card; zoom in so only the card shows */}
+      <img
+        src={thumbnail}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="absolute inset-0 size-full scale-[1.2] object-cover"
+      />
+
+      {/* Play button in the middle */}
+      <span className="absolute inset-0 grid place-items-center">
+        <span className="grid size-16 place-items-center rounded-full bg-coal text-white shadow-xl shadow-black/25 transition-transform duration-300 ease-out group-hover:scale-105 group-active:scale-95 sm:size-20">
+          <Play size={26} className="translate-x-0.5 fill-white" aria-hidden="true" />
+        </span>
+      </span>
+    </motion.button>
+  )
+}
+
+/**
  * The intro video, after the hero: a rounded player in the video's own shape (never cropped),
- * with a seek bar and play / restart / mute. Starts muted, plays only while on screen.
+ * with a seek bar and play / restart / mute. Shows a thumbnail until clicked, then plays with sound,
+ * pausing whenever it scrolls off screen.
  */
 function VideoReveal() {
   const boxRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [muted, setMuted] = useState(true)
   const [paused, setPaused] = useState(false)
+  // Nothing plays until the visitor clicks the cover.
+  const [started, setStarted] = useState(false)
   // The video's width ÷ height (portrait videos are below 1). Known once its metadata loads.
   const [aspect, setAspect] = useState(16 / 9)
 
@@ -42,9 +81,20 @@ function VideoReveal() {
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    if (inView && !paused) void video.play().catch(() => {})
+    if (started && inView && !paused) void video.play().catch(() => {})
     else video.pause()
-  }, [inView, paused])
+  }, [started, inView, paused])
+
+  // The click is a user gesture, so the video can start with sound.
+  const start = () => {
+    const video = videoRef.current
+    if (!video) return
+    video.muted = false
+    setMuted(false)
+    setPaused(false)
+    setStarted(true)
+    void video.play().catch(() => {})
+  }
 
   const toggleMute = () => {
     const video = videoRef.current
@@ -76,7 +126,7 @@ function VideoReveal() {
     >
       {/* Wrapper is exactly the player's size, so the doodles can sit around its edges */}
       <div className={cn('relative mx-auto', portrait ? 'w-fit' : 'w-full max-w-[1120px]')}>
-        <VideoDoodles shown={doodlesShown} muted={muted} onUnmute={unmute} />
+        <VideoDoodles shown={doodlesShown} muted={started && muted} onUnmute={unmute} />
         <div
           ref={boxRef}
           className="relative isolate overflow-hidden rounded-[28px] bg-coal shadow-2xl shadow-black/10"
@@ -102,8 +152,15 @@ function VideoReveal() {
                 }}
                 className="absolute inset-0 size-full object-contain"
               />
+              <AnimatePresence>{!started && <VideoCover onPlay={start} />}</AnimatePresence>
               {/* Player bar along the bottom: timeline on top, buttons below, over a soft dark fade for contrast */}
-              <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 via-black/30 to-transparent px-4 pt-10 pb-4">
+              <div
+                inert={!started}
+                className={cn(
+                  'absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 via-black/30 to-transparent px-4 pt-10 pb-4 transition-opacity duration-300',
+                  !started && 'opacity-0',
+                )}
+              >
                 <VideoTimeline videoRef={videoRef} />
                 <div className="mt-2 flex items-center gap-2">
                   <Control label={paused ? 'Play' : 'Pause'} onClick={togglePlay}>
