@@ -3,6 +3,7 @@ import msmeCover from '../assets/projects/msme-rag/cover.webp'
 import paarraCover from '../assets/projects/paarra/cover.webp'
 import realterCover from '../assets/projects/realter-crm/cover.webp'
 import nextCover from '../assets/projects/next/cover.webp'
+import locopickCover from '../assets/projects/locopick/cover.webp'
 
 /**
  * How each project looks as a glass folder in the Work section, keyed by project slug.
@@ -40,6 +41,28 @@ export const FOLDERS: Record<string, FolderLook> = {
       { name: 'How it works', meta: 'Pipeline' },
       { name: 'Findings', meta: '11 setups' },
       { name: 'How I measured', meta: '33 questions' },
+    ],
+  },
+  locopick: {
+    // LocoPick's teal, washed with sky blue and cream
+    art: {
+      style: 'streak',
+      colors: ['#fff4ea', '#e3f3f1', '#5fc4e3', '#029789', '#014d46', '#5fc4e3', '#fff4ea'],
+      scale: 0.7,
+      warp: 1.8,
+      angle: 0.5,
+      gloss: 0.3,
+      veins: 0,
+    },
+    seed: 9,
+    cover: '#029789',
+    coverText: 'light',
+    tone: 'light',
+    files: [
+      { name: 'Overview', meta: 'Live site', image: locopickCover },
+      { name: 'Scroll journey', meta: 'GSAP + Three.js' },
+      { name: 'White-label', meta: 'Live rebrand' },
+      { name: 'Content', meta: 'Sanity CMS' },
     ],
   },
   paarra: {

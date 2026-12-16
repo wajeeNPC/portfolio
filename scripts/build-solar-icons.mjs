@@ -48,6 +48,9 @@ const ICONS = {
   FileSearch: 'document-text-linear',
   Sparkles: 'stars-linear',
   Clover: 'stars-minimalistic-linear',
+  Truck: 'delivery-linear',
+  Monitor: 'monitor-linear',
+  ArrowUpRight: 'arrow-right-up-linear',
   // Stack chips without a brand logo
   Tuning: 'tuning-2-linear',
   Layers: 'layers-minimalistic-linear',

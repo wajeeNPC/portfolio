@@ -1,5 +1,8 @@
 import msmeCover from '../assets/projects/msme-rag/cover.webp'
 import msmeReport from '../project_pdf/msme-rag-case-study.pdf?url'
+import locopickCover from '../assets/projects/locopick/cover.webp'
+import locopickHome from '../assets/projects/locopick/customer-home.webp'
+import locopickTrack from '../assets/projects/locopick/customer-track.webp'
 
 /**
  * Pages that pull out of a Work folder when you click one of its files.
@@ -39,6 +42,108 @@ export type DocPage = {
 }
 
 export const DOCS: Record<string, Record<string, DocPage>> = {
+  locopick: {
+    Overview: {
+      kicker: 'Live site',
+      title: 'Selling a courier platform to couriers',
+      blocks: [
+        { type: 'image', src: locopickCover, caption: 'The operations portal the site sells: every parcel, rider and route in one place.' },
+        {
+          type: 'lead',
+          text: 'LocoPick is a white-label delivery platform: a courier company gets an operations portal, a merchant portal, a driver app and a customer app under its own name. I built the marketing site that sells it.',
+        },
+        { type: 'heading', text: 'The brief' },
+        {
+          type: 'text',
+          text: 'The buyers are courier owners, not developers. The site has to answer their questions in order: what changes for me, will it carry my brand, does it fit how we work here, and how hard is it to switch.',
+        },
+        {
+          type: 'stats',
+          items: [
+            { value: '6', label: 'Pages: home, features, book a demo, about, privacy, terms' },
+            { value: '4', label: 'Apps shown: operations, merchant, driver, customer' },
+          ],
+        },
+        {
+          type: 'facts',
+          items: [
+            { label: 'Framework', value: 'Astro (static build), React islands' },
+            { label: 'Styling', value: 'Tailwind CSS' },
+            { label: 'Motion', value: 'GSAP ScrollTrigger + SplitText, Lenis, Motion' },
+            { label: '3D', value: 'Three.js' },
+            { label: 'Content', value: 'Sanity' },
+          ],
+        },
+        { type: 'download', label: 'Visit locopickup.app', href: 'https://locopickup.app', meta: 'Live site' },
+      ],
+    },
+    'Scroll journey': {
+      kicker: 'GSAP + Three.js',
+      title: 'A delivery you scroll through',
+      blocks: [
+        {
+          type: 'lead',
+          text: 'The home page opens on a 3D truck. As you scroll, the road unbends, turns and the truck drives from stop to stop, with each stop telling one chapter of the story.',
+        },
+        {
+          type: 'steps',
+          items: [
+            { title: 'Hand-off', text: 'The arched road straightens into a wavy one and turns 90°, while the hero copy drifts up and out.' },
+            { title: 'Chapters', text: 'The truck’s position is tied 1:1 to the scroll, with a soft settle at each stop instead of hard pauses.' },
+            { title: 'Text swaps', text: 'Headlines rise out and the next one rises in letter by letter, scrubbed by the scroll with SplitText.' },
+            { title: 'Reverse', text: 'Scrolling back plays the whole thing backwards, at the reader’s pace.' },
+          ],
+        },
+        {
+          type: 'note',
+          text: 'A first-load screen waits for the 3D scene before it lifts, so nobody sees a half-built page. With reduced motion turned on, the animations fall back to simple fades.',
+        },
+      ],
+    },
+    'White-label': {
+      kicker: 'Live rebrand',
+      title: 'Our software, your name on every screen',
+      blocks: [
+        {
+          type: 'lead',
+          text: 'The question every courier asks is “will my customers see your brand or mine?” Instead of saying it, the site shows it.',
+        },
+        {
+          type: 'text',
+          text: 'As you scroll, the LocoPick portal turns into the system of a made-up courier, one part at a time, each part ticked off a checklist as it changes.',
+        },
+        {
+          type: 'list',
+          items: ['Name and logo', 'Brand colours', 'Their own web address', 'The customer app'],
+        },
+        { type: 'image', src: locopickHome, caption: 'The customer app: book a pickup and follow it.' },
+        { type: 'image', src: locopickTrack, caption: 'Live tracking, in the courier’s own colours.' },
+      ],
+    },
+    Content: {
+      kicker: 'Sanity CMS',
+      title: 'Words in Sanity, looks in code',
+      blocks: [
+        {
+          type: 'lead',
+          text: 'The client edits the site without a developer. Headlines, FAQs, links, countries and screenshots live in Sanity; the code owns layout and motion.',
+        },
+        {
+          type: 'list',
+          items: [
+            'One file per Sanity document: its GROQ query, its TypeScript type and a get…() function.',
+            'Components only take props and never fetch, so every page is easy to follow.',
+            'Countries are picked in Sanity; the flag and map pin come from code.',
+            'Words wrapped in *stars* in Sanity get a hand-drawn highlight on the page.',
+          ],
+        },
+        {
+          type: 'note',
+          text: 'If a section is empty or unpublished, the build stops and names it, for example “Home page → FAQ is empty in Sanity”. A half-filled page never goes live.',
+        },
+      ],
+    },
+  },
   'msme-rag': {
     Overview: {
       kicker: 'Case study',

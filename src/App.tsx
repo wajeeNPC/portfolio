@@ -3,10 +3,11 @@ import { startLenis } from './lib/lenis'
 import Gradient from './components/Gradient'
 import Navbar from './components/Navbar'
 import SideRail from './components/SideRail'
-import Section from './components/Section'
+import Section, { SectionHeader } from './components/Section'
 import Hero from './components/hero/Hero'
 import ProofStats from './components/hero/ProofStats'
 import VideoReveal from './components/intro/VideoReveal'
+import LiveSites from './components/sites/LiveSites'
 import WorkFolders from './components/work/WorkFolders'
 import WorkPanels from './components/work/WorkPanels'
 import { LAB } from './data/lab'
@@ -54,7 +55,19 @@ function App() {
             <Skills />
           </Section>
 
-          <Section id="work" title="Selected work" intro="One flagship case study, two architecture stories, and what's next.">
+        </div>
+
+        {/* Full-width: the website row runs edge to edge, neighbouring sites peeking in at the sides */}
+        <section id="sites" className="scroll-mt-24 py-16 md:py-24">
+          {/* Even side padding (not PAGE's rail gutter) so the headline centres on the same line as the row */}
+          <div className="mx-auto w-full max-w-[1440px] px-5">
+            <SectionHeader center title="Websites" intro="Sites I've designed and built. Drag through them." />
+          </div>
+          <LiveSites />
+        </section>
+
+        <div className={PAGE}>
+          <Section id="work" title="Selected work" intro="Case studies and architecture write-ups. Open a folder to read the files.">
             <WorkFolders />
           </Section>
 

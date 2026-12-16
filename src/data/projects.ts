@@ -1,4 +1,4 @@
-import { Bot, Building2, FileSearch, Sparkles, type IconComponent } from '../icons'
+import { Bot, Building2, FileSearch, Sparkles, Truck, type IconComponent } from '../icons'
 
 export type Project = {
   slug: string
@@ -31,6 +31,16 @@ export const PROJECTS: Project[] = [
     stack: ['RAG', 'Chroma', 'OpenAI', 'Evals'],
     tone: 'bg-gradient-pink text-coal',
     icon: FileSearch,
+  },
+  {
+    slug: 'locopick',
+    kind: 'Live site',
+    title: 'LocoPick',
+    tagline: 'Marketing site for a white-label courier platform: a scroll-driven 3D truck journey, a live rebrand demo, and content the client edits in Sanity.',
+    stack: ['Astro', 'Sanity', 'GSAP', 'Three.js'],
+    tone: 'bg-[#029789] text-white',
+    icon: Truck,
+    href: 'https://locopickup.app',
   },
   {
     slug: 'paarra',

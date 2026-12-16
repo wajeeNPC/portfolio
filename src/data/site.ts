@@ -1,4 +1,4 @@
-import { Briefcase, FlaskConical, Mail, Newspaper, User, type IconComponent } from '../icons'
+import { Briefcase, FlaskConical, Mail, Monitor, Newspaper, User, type IconComponent } from '../icons'
 
 export const SITE = {
   firstName: 'Shayeed',
@@ -18,6 +18,7 @@ export type NavItem = { id: string; label: string; icon: IconComponent }
 /** One entry per homepage section. The id must match the section's id attribute. */
 export const NAV_ITEMS: NavItem[] = [
   { id: 'about', label: 'About', icon: User },
+  { id: 'sites', label: 'Sites', icon: Monitor },
   { id: 'work', label: 'Work', icon: Briefcase },
   { id: 'lab', label: 'Lab', icon: FlaskConical },
   { id: 'blog', label: 'Blog', icon: Newspaper },

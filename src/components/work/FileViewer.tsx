@@ -509,7 +509,7 @@ function Block({ block }: { block: DocBlock }) {
       );
     case "note":
       return (
-        <p className="rounded-r-xl border-l-4 border-accent bg-accent/[0.07] px-4 py-3 text-sm leading-relaxed font-medium">
+        <p className="rounded-xl bg-accent/[0.07] px-4 py-3 text-sm leading-relaxed font-medium">
           {block.text}
         </p>
       );

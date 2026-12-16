@@ -30,16 +30,20 @@ const PAARRA = 'Paarra'
 const REALTER = 'RealterCRM'
 const MSME = 'MSME RAG'
 const CORE = 'Core Energy'
+const LOCO = 'LocoPick'
 
 export const SKILL = {
-  react: brand('react', 'React', [PAARRA, REALTER, CORE]),
-  typescript: brand('typescript', 'TypeScript', [PAARRA, CORE]),
+  react: brand('react', 'React', [PAARRA, REALTER, LOCO, CORE]),
+  typescript: brand('typescript', 'TypeScript', [PAARRA, LOCO, CORE]),
   nextjs: brand('nextjs', 'Next.js', [CORE]),
-  threejs: brand('threejs', 'Three.js', [CORE]),
-  tailwindcss: brand('tailwindcss', 'Tailwind CSS', [PAARRA, REALTER, CORE]),
+  astro: brand('astro', 'Astro', [LOCO]),
+  threejs: brand('threejs', 'Three.js', [LOCO, CORE]),
+  gsap: brand('gsap', 'GSAP', [LOCO]),
+  tailwindcss: brand('tailwindcss', 'Tailwind CSS', [PAARRA, REALTER, LOCO, CORE]),
   laravel: brand('laravel', 'Laravel', [PAARRA, REALTER]),
   fastapi: brand('fastapi', 'FastAPI', [PAARRA]),
   python: brand('python', 'Python', [PAARRA, MSME]),
+  sanity: brand('sanity', 'Sanity', [LOCO]),
   langgraph: brand('langgraph', 'LangGraph', [PAARRA]),
   langchain: brand('langchain', 'LangChain', [PAARRA, MSME]),
   rag: { id: 'rag', name: 'RAG & Evals', icon: FileSearch, usedIn: [MSME, PAARRA] },
@@ -61,8 +65,8 @@ export type SkillId = keyof typeof SKILL
 
 /** The stack as layers a request passes through, drawn as columns in the diagram. */
 export const LAYERS: { id: string; title: string; skills: SkillId[] }[] = [
-  { id: 'frontend', title: 'Frontend', skills: ['react', 'typescript', 'nextjs', 'threejs', 'tailwindcss'] },
-  { id: 'api', title: 'APIs', skills: ['laravel', 'fastapi', 'python'] },
+  { id: 'frontend', title: 'Frontend', skills: ['react', 'typescript', 'nextjs', 'astro', 'tailwindcss', 'threejs', 'gsap'] },
+  { id: 'api', title: 'APIs & content', skills: ['laravel', 'fastapi', 'python', 'sanity'] },
   { id: 'ai', title: 'AI engine', skills: ['langgraph', 'langchain', 'rag'] },
   { id: 'models', title: 'Models', skills: ['openai', 'huggingface', 'claude', 'ollama'] },
   { id: 'data', title: 'Data', skills: ['mysql', 'supabase', 'chroma', 'redis'] },
@@ -72,11 +76,13 @@ export const LAYERS: { id: string; title: string; skills: SkillId[] }[] = [
 /**
  * How requests flow between neighbouring columns: [from, to]. Drawn as beams.
  * Modelled on real projects: Paarra's React app calls Laravel, Laravel calls the FastAPI + LangGraph
- * engine, which checkpoints to Redis and stores vectors in Supabase; MSME RAG runs LangChain over Chroma.
+ * engine, which checkpoints to Redis and stores vectors in Supabase; MSME RAG runs LangChain over Chroma;
+ * LocoPick's Astro site reads its content from Sanity at build time.
  */
 export const FLOWS: [SkillId, SkillId][] = [
   ['react', 'laravel'],
   ['typescript', 'laravel'],
+  ['astro', 'sanity'],
   ['laravel', 'langgraph'],
   ['fastapi', 'langgraph'],
   ['python', 'langchain'],
@@ -105,6 +111,10 @@ export const STACK_ICON: Record<string, Skill> = {
   Inertia: { id: 'inertia', name: 'Inertia', icon: Layers },
   Redis: SKILL.redis,
   Reverb: { id: 'reverb', name: 'Reverb', icon: Transmission },
+  Astro: SKILL.astro,
+  Sanity: SKILL.sanity,
+  GSAP: SKILL.gsap,
+  'Three.js': SKILL.threejs,
   Agents: { id: 'agents', name: 'Agents', icon: Bot },
   'Fine-tuning': { id: 'fine-tuning', name: 'Fine-tuning', icon: Tuning },
 }
