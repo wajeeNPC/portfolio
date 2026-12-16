@@ -75,8 +75,113 @@
         document.documentElement.dataset.theme = theme
       })()
     </script>
+    <!--
+      Page loader. Inline so it paints with the first byte, before any JavaScript arrives.
+      CSS keeps the logo tracing while the bundle loads; src/lib/loader.ts plays the exit with GSAP.
+
+      The screen is two panels cut on the logo's own slant (slope -0.3125, through the centre).
+      Each panel carries its half of the mark, so on exit the logo and the page split apart together.
+      Panels are 300vw wide (centred) so they can slide sideways without showing an edge.
+    -->
+    <style>
+      html.is-loading { overflow: hidden; }
+      #loader {
+        --loader-bg: #fff4ea;
+        --loader-ink: #1a1a1a;
+        /* Half the cut's drop across a 300vw panel: 0.3125 × 150vw */
+        --loader-drop: 46.875vw;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        overflow: hidden;
+      }
+      [data-theme="dark"] #loader { --loader-bg: #140e12; --loader-ink: #f6edef; }
+      #loader .loader-panel {
+        position: absolute;
+        top: 0;
+        left: -100vw;
+        width: 300vw;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        background: var(--loader-bg);
+        will-change: transform;
+      }
+      /* The site's paper grain (same tile and strength as body::before in src/index.css), so the halves match the page they reveal. */
+      #loader .loader-panel::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('/grain.webp') repeat 0 0 / 256px 256px;
+        opacity: 0.12;
+        pointer-events: none;
+      }
+      [data-theme="dark"] #loader .loader-panel::before { filter: invert(1); opacity: 0.06; }
+      /* 1px overlap on the top panel so no hairline of the page shows along the seam. */
+      #loader .loader-top {
+        clip-path: polygon(0 0, 100% 0, 100% calc(50% - var(--loader-drop) + 1px), 0 calc(50% + var(--loader-drop) + 1px));
+      }
+      #loader .loader-bottom {
+        clip-path: polygon(0 calc(50% + var(--loader-drop)), 100% calc(50% - var(--loader-drop)), 100% 100%, 0 100%);
+      }
+      /* position: relative so the logo paints above the grain layer, not under it. */
+      #loader svg { position: relative; width: clamp(88px, 14vw, 132px); height: auto; overflow: visible; }
+      #loader path { fill: none; stroke-width: 6.2; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+      #loader .loader-ink { stroke: var(--loader-ink); }
+      #loader .loader-trace { animation: loader-trace 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+      #loader .loader-trace.loader-ink { animation-delay: 0.22s; }
+      #loader .loader-sr {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+      }
+      /* Draw in, hold, then wipe away from the start: the stroke chases itself around the window. */
+      @keyframes loader-trace {
+        0% { stroke-dashoffset: 1; }
+        45%, 55% { stroke-dashoffset: 0; }
+        100% { stroke-dashoffset: -1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader .loader-trace { animation: none; }
+        #loader path { stroke-dashoffset: 0; }
+      }
+    </style>
   </head>
   <body>
+    <div id="loader" role="status" aria-live="polite">
+      <!--
+        The split-window mark, one half per panel: gradient top-left, ink bottom-right.
+        Both SVGs share a viewBox and are centred, so the halves line up into one logo.
+      -->
+      <div class="loader-panel loader-top">
+        <svg viewBox="34 34 96 88" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="loader-grad" gradientUnits="userSpaceOnUse" x1="40" y1="44" x2="123" y2="72">
+              <stop offset="0" stop-color="#ffc56f" />
+              <stop offset="0.55" stop-color="#ff7bca" />
+              <stop offset="1" stop-color="#f22fb0" />
+            </linearGradient>
+            <clipPath id="loader-cut-top"><polygon points="0,0 160,0 160,52.57 0,102.57" /></clipPath>
+          </defs>
+          <g clip-path="url(#loader-cut-top)">
+            <path class="loader-trace" pathLength="1" stroke="url(#loader-grad)"
+              d="M47.1 110V55.05A8 8 0 0 1 55.1 47.05H111.75A8 8 0 0 1 119.75 55.05V80" />
+          </g>
+        </svg>
+      </div>
+      <div class="loader-panel loader-bottom">
+        <svg viewBox="34 34 96 88" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="loader-cut-bottom"><polygon points="0,104.98 160,54.98 160,160 0,160" /></clipPath>
+          </defs>
+          <g clip-path="url(#loader-cut-bottom)">
+            <path class="loader-trace loader-ink" pathLength="1"
+              d="M116.35 56V101.4A8 8 0 0 1 108.35 109.4H51.6A8 8 0 0 1 43.6 101.4V82" />
+          </g>
+        </svg>
+      </div>
+      <span class="loader-sr">Loading Shayeed Wajee's portfolio</span>
+    </div>
+    <script>document.documentElement.classList.add('is-loading')</script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

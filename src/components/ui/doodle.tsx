@@ -4,10 +4,16 @@ import { cn } from '../../lib/utils'
 /*
  * A hand-drawn doodle from src/assets/doodles. The PNGs are black line art, so they're used as a mask
  * over `currentColor`: tint them with a text colour (text-ink, text-accent) and they work in dark mode too.
- * Position it with absolute classes; `shown` plays a small pop-in (after `delay` seconds).
+ * Position it with absolute classes.
+ *
+ * Entrance: when `shown` turns on (after `delay` seconds), the doodle is sketched in, revealed left to
+ * right in a few quick stepped strokes, the way a pen would put it down, rather than fading or popping.
+ * Then it holds still. Reduced motion: it simply appears.
  */
 
-const EASE = [0.22, 1, 0.36, 1] as const
+/** Seven discrete strokes instead of a smooth sweep: reads as drawn, not slid. */
+const SKETCH_STEPS = 7
+const sketchEase = (t: number) => Math.ceil(t * SKETCH_STEPS) / SKETCH_STEPS
 
 function Doodle({
   src,
@@ -34,12 +40,17 @@ function Doodle({
     <motion.span
       aria-hidden="true"
       initial={false}
+      style={{ rotate }}
       animate={
-        shown
-          ? { opacity: 1, scale: 1, rotate }
-          : { opacity: 0, scale: reduceMotion ? 1 : 0.8, rotate: reduceMotion ? rotate : rotate - 10 }
+        reduceMotion
+          ? { opacity: shown ? 1 : 0 }
+          : { clipPath: shown ? 'inset(-10% -10% -10% -10%)' : 'inset(-10% 110% -10% -10%)' }
       }
-      transition={{ duration: 0.6, delay: shown && !reduceMotion ? delay : 0, ease: EASE }}
+      transition={
+        reduceMotion
+          ? { duration: 0 }
+          : { duration: 0.55, delay: shown ? delay : 0, ease: shown ? sketchEase : 'linear' }
+      }
       className={cn('pointer-events-none absolute block aspect-square', className)}
     >
       <span

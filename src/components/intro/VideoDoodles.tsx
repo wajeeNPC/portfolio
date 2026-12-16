@@ -58,7 +58,6 @@ function VideoDoodles({ shown, muted, onUnmute }: { shown: boolean; muted: boole
         src={sparkles}
         shown={shown}
         delay={0.2}
-        float
         className="-top-16 right-0 w-16 text-accent lg:-top-10 lg:-right-44 lg:w-28"
       />
 

@@ -122,7 +122,7 @@ function VideoReveal() {
   return (
     <section
       aria-label="Intro video"
-      className="mx-auto w-full max-w-[1440px] overflow-x-clip px-5 pt-28 pb-16 md:pr-10 md:pl-24 lg:py-24"
+      className="mx-auto w-full max-w-[1440px] overflow-x-clip px-5 pt-28 pb-16 md:px-10 lg:py-24"
     >
       {/* Wrapper is exactly the player's size, so the doodles can sit around its edges */}
       <div className={cn('relative mx-auto', portrait ? 'w-fit' : 'w-full max-w-[1120px]')}>

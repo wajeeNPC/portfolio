@@ -1,24 +1,36 @@
-import { useRef } from 'react'
-import { motion, useInView, useReducedMotion } from 'motion/react'
-import { ArrowRight } from '../../icons'
+import { motion, useReducedMotion } from 'motion/react'
+import { ArrowDown, ArrowRight } from '../../icons'
 import { SITE } from '../../data/site'
-import Gradient from '../Gradient'
-import FloatingShape from './FloatingShape'
-import ShimmerButton from '../ui/shimmer-button'
+import { useLoaderDone } from '../../hooks/useLoaderDone'
+import { useAgentState } from '../../lib/agent-state'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { INTRO as ACT, INTRO_DURATION, INTRO_EASE } from '../../lib/intro-timeline'
+import FlipText from '../ui/flip-text'
 import Doodle from '../ui/doodle'
 import thought from '../../assets/doodles/thoughts, dreams, clouds, thought bubble, 11.png'
-import sparkles from '../../assets/doodles/spark, sparks, sparkle, stars, 30.png'
+import heartLoop from '../../assets/doodles/arrow, hand drawn, scribble, doodle, heart, reload, refresh, loop, 65.png'
+import spark from '../../assets/doodles/spark, sparkle, 26.png'
+import braceOpen from '../../assets/doodles/braces, curly braces, symbol, open, character, line.png'
+import braceClose from '../../assets/doodles/braces, curly braces, symbol, close, character, line.png'
 import wave from '../../assets/doodles/beach, wave, doodle, water, sea, ocean, 2.png'
+import speech from '../../assets/doodles/speech bubble, chat, chat bubble, talk, speak, message,  2.png'
+import swirl from '../../assets/doodles/swirl, spiral, doodle, scribble, 117.png'
 import dots from '../../assets/doodles/snow, rain, drops, weather, sparkle, pattern.png'
 import curlyArrow from '../../assets/doodles/arrow, hand drawn, scribble, doodle, down, curvy, curly, down, right, 71.png'
-import developer from '../../assets/illustrations/hero-developer.svg'
-import torus from '../../assets/shapes/cut/torus.webp'
-import helix from '../../assets/shapes/cut/helix.webp'
-import icosahedron from '../../assets/shapes/cut/icosahedron.webp'
 import linkedin from '../../assets/icons/linkedin.svg'
 import github from '../../assets/icons/github.svg'
 import gmail from '../../assets/icons/gmail.svg'
 import whatsapp from '../../assets/icons/whatsapp.svg'
+
+// The particle figure is WebGL plus a large shader: its own chunk, fetched while the loader is up and
+// mounted when it lifts, so it never weighs on first paint.
+const ParticleAgent = lazy(() => import('../ui/particle-agent'))
+
+/** How tall the particle figure is, as a share of the hero's height. 0.8 = the normal size; 1 = larger (testing). */
+const FIGURE_SIZE = 1
+
+/** Seconds the dust takes to gather into the figure. Higher = slower. 0 = the component's original quick snap. */
+const FIGURE_ARRIVAL = 3.2
 
 const ROLE = SITE.title
 const INTRO =
@@ -32,49 +44,64 @@ const SOCIALS = [
 ]
 
 /*
- * Entrance on load (seconds). The name leads; the rest of the text follows in reading order
- * with shrinking gaps so it lands as one wave. The scene builds behind it: torus, then the
- * developer, then the small shapes (decoration, fade only).
- *   greeting 0 · name letters .08+ · role .38 · intro .46 · actions .53 · socials .59
- *   torus .15 · developer .35 · shapes .7
- *   doodles (decoration) .85 → 1.07, shrinking gaps; the arrow by the button lands with the actions
+ * Entrance: acts 2–4 of the intro story (lib/intro-timeline). After the header, the figure gathers;
+ * once it has taken shape the text is introduced in reading order (seconds after ACT.TEXT):
+ *   greeting 0 · name letters .25+ · role 1.0 · intro 1.25 · button 1.5 (its arrow with it) · socials 1.75
+ * and the doodles are sketched into the margins last, from ACT.DOODLES.
  */
-const EASE = [0.22, 1, 0.36, 1] as const
+const TEXT = { greeting: 0, name: 0.25, role: 1.0, intro: 1.25, actions: 1.5, socials: 1.75 } as const
 
 function useEnter(delay: number, distance = 14) {
   const reduceMotion = useReducedMotion()
+  // Held hidden until the page loader lifts, so the entrance plays in view.
+  const ready = useLoaderDone()
+  const hidden = { opacity: 0, y: reduceMotion ? 0 : distance }
   return {
-    initial: { opacity: 0, y: reduceMotion ? 0 : distance },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, ease: EASE, delay: reduceMotion ? 0 : delay },
+    initial: hidden,
+    animate: ready ? { opacity: 1, y: 0 } : hidden,
+    transition: { duration: INTRO_DURATION, ease: INTRO_EASE, delay: reduceMotion ? 0 : ACT.TEXT + delay },
   }
 }
 
+/** True `seconds` after `start` turns true (at once under reduced motion). */
+function useAfter(start: boolean, seconds: number) {
+  const reduceMotion = useReducedMotion()
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    if (!start || done) return
+    const id = setTimeout(() => setDone(true), reduceMotion ? 0 : seconds * 1000)
+    return () => clearTimeout(id)
+  }, [start, done, seconds, reduceMotion])
+  return done
+}
+
 /**
- * "Shayeed" on the first line, "Wajee." on the second; each word stays whole.
- * Each letter blurs into focus, left to right, carrying on across both lines.
+ * "Shayeed Wajee." centred on one line where it fits, wrapping between the words (never inside one).
+ * Each letter blurs into focus, left to right, carrying on across both words.
  */
 function Name() {
   const reduceMotion = useReducedMotion()
+  const ready = useLoaderDone()
   const lines = [[...SITE.firstName], [...SITE.lastName, '.']]
-  let index = 0 // letter count across both lines, for the stagger
+  let index = 0 // letter count across both words, for the stagger
   return (
-    <h1 className="text-[clamp(44px,6.4vw,96px)] leading-[1.02] font-normal tracking-tight">
+    <h1 className="text-[clamp(44px,7vw,112px)] leading-[1.02] font-normal tracking-tight">
       <span className="sr-only">
         {SITE.firstName} {SITE.lastName}, {ROLE}
       </span>
       {lines.map((chars, line) => (
-        <span key={line} aria-hidden="true" className="block whitespace-nowrap">
+        <span key={line} aria-hidden="true" className={`inline-block whitespace-nowrap ${line === 0 ? 'mr-[0.28em]' : ''}`}>
           {chars.map((char, i) => {
-            const delay = 0.08 + index++ * 0.025
+            const delay = ACT.TEXT + TEXT.name + index++ * 0.045
             const isDot = line === 1 && i === chars.length - 1
+            const hidden = reduceMotion ? { opacity: 0 } : { opacity: 0, y: '0.15em', filter: 'blur(10px)' }
             return (
               <motion.span
                 key={i}
                 className={`inline-block ${isDot ? 'text-accent' : ''}`}
-                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: '0.15em', filter: 'blur(10px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.6, ease: EASE, delay: reduceMotion ? 0 : delay }}
+                initial={hidden}
+                animate={ready ? { opacity: 1, y: 0, filter: 'blur(0px)' } : hidden}
+                transition={{ duration: INTRO_DURATION, ease: INTRO_EASE, delay: reduceMotion ? 0 : delay }}
               >
                 {char}
               </motion.span>
@@ -87,116 +114,118 @@ function Name() {
 }
 
 /**
- * The illustration from the Figma frame: the developer sits on a glossy torus, a helix floats
- * top-right and a crystal hovers off to the left. Positions are percentages of one square
- * scene measured from the frame, so it all scales together.
+ * Hand-drawn doodles scattered in a loose ring around the centred text (src/assets/doodles), kept to the
+ * edges so they never sit on a word. Positions are percentages of the hero. On phones only the four
+ * corner ones show; the side ones would crowd the text.
  */
-function Scene({ shown }: { shown: boolean }) {
-  const reduceMotion = useReducedMotion()
+function Doodles({ shown }: { shown: boolean }) {
+  const size = 'w-[clamp(44px,6vw,92px)]'
+  const small = 'w-[clamp(28px,3.4vw,52px)]'
+  // Act 4: sketched in one by one, round the page, after the text has landed.
+  const at = (i: number) => ACT.DOODLES + i * 0.12
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[640px]">
-      <motion.div
-        className="absolute top-[31%] left-[17%] w-[77%]"
-        initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.92 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8, ease: EASE, delay: reduceMotion ? 0 : 0.15 }}
-      >
-        <FloatingShape src={torus} depth={10} className="relative inset-auto z-0 aspect-[1.16] w-full" />
-      </motion.div>
-
-      <motion.img
-        src={developer}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className="absolute top-0 left-0 z-10 w-[86%] select-none dark:invert dark:hue-rotate-180"
-        {...useEnter(0.35, 18)}
-      />
-
-      <motion.div
-        className="absolute inset-0 z-20"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: reduceMotion ? 0 : 0.7 }}
-      >
-        <FloatingShape src={helix} depth={26} floatDelay={0.9} className="top-[11%] left-[86%] w-[12.5%]" />
-        <FloatingShape src={icosahedron} depth={34} floatDelay={2.2} className="top-[68%] -left-[12%] w-[15%]" />
-      </motion.div>
-
-      {/* Hand-drawn doodles in the scene's empty corners (see src/assets/doodles) */}
-      <div className="absolute inset-0 z-30">
-        {/* The developer is thinking in code: a thought bubble trailing to his head */}
-        <Doodle src={thought} shown={shown} delay={0.85} flip className="top-[1%] left-[3%] w-[24%] text-ink">
-          <span className="absolute top-[24%] right-[18%] left-[4%] text-center text-[clamp(14px,2vw,26px)] font-bold text-accent">
-            {'</>'}
-          </span>
-        </Doodle>
-        {/* Sparkles over the monitor */}
-        <Doodle src={sparkles} shown={shown} delay={0.95} float className="top-[1%] left-[60%] w-[12%] text-accent" />
-        {/* A wave under the crystal, bottom-left */}
-        <Doodle src={wave} shown={shown} delay={1.02} rotate={-6} className="top-[84%] left-[2%] w-[18%] text-ink/70" />
-        {/* Dots by the ring, bottom-right */}
-        <Doodle src={dots} shown={shown} delay={1.07} className="top-[78%] left-[86%] w-[12%] text-ink/35" />
-      </div>
+    <div className="pointer-events-none absolute inset-0">
+      {/* Top-left: an empty thought bubble */}
+      <Doodle src={thought} shown={shown} delay={at(0)} flip className="top-[6%] left-[4%] w-[clamp(64px,8vw,120px)] text-ink" />
+      {/* Top-right: a looping arrow that ties itself into a heart */}
+      <Doodle src={heartLoop} shown={shown} delay={at(1)} rotate={-8} className={`top-[8%] right-[8%] text-accent ${size}`} />
+      {/* Small spark above the name */}
+      <Doodle src={spark} shown={shown} delay={at(2)} rotate={12} className={`top-[14%] left-[30%] hidden text-accent md:block ${small}`} />
+      {/* Code braces bracketing the text, mid-left and mid-right */}
+      <Doodle src={braceOpen} shown={shown} delay={at(3)} rotate={-8} className={`top-[42%] left-[7%] hidden text-ink/50 md:block ${size}`} />
+      <Doodle src={braceClose} shown={shown} delay={at(4)} rotate={8} className={`top-[40%] right-[7%] hidden text-ink/50 md:block ${size}`} />
+      {/* Bottom-left: a swirl and a wave */}
+      <Doodle src={swirl} shown={shown} delay={at(5)} rotate={-10} className={`top-[68%] left-[16%] hidden text-ink/40 lg:block ${small}`} />
+      <Doodle src={wave} shown={shown} delay={at(6)} rotate={-6} className={`bottom-[6%] left-[6%] text-ink/60 ${size}`} />
+      {/* Bottom-right: a speech bubble (let's talk) and a sprinkle of dots */}
+      <Doodle src={speech} shown={shown} delay={at(7)} className={`right-[6%] bottom-[10%] text-accent ${size}`} />
+      <Doodle src={dots} shown={shown} delay={at(8)} className={`top-[66%] right-[18%] hidden text-ink/30 lg:block ${small}`} />
     </div>
   )
 }
 
-/** Hero from the Figma frame: greeting, name, role, intro, actions and socials; the illustrated scene on the right. */
+/**
+ * Hero, centred: greeting, name, role, intro, the See My Work button and socials, stacked down the middle
+ * with the pink/amber glow in the top-right corner.
+ */
 function Hero() {
-  const ref = useRef<HTMLDivElement>(null)
-  // Doodles pop in once the hero is on screen (it is, on load)
-  const shown = useInView(ref, { once: true })
+  const ready = useLoaderDone()
+  const agentState = useAgentState() // picked from the header's settings cog
+  // Act 2: the figure joins once the header has settled.
+  const figureIn = useAfter(ready, ACT.FIGURE)
   return (
-    <div
-      ref={ref}
-      className="relative grid items-center gap-12 lg:min-h-[calc(100svh-7rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-6"
-    >
-      {/* Pink/amber glow behind the scene, top-right, like the frame */}
-      <Gradient className="pointer-events-none absolute -top-[30%] -right-[25%] -z-10 aspect-square w-[min(80vw,900px)] opacity-90 dark:opacity-40" />
+    <div className="relative grid place-items-center py-10 lg:min-h-[calc(100svh-7rem)]">
+      {/* The particle figure stands behind the headline in the accent pink. Its grains start as loose dust
+          and gather into the bust; the dust itself eases up from nothing over that time, so the first
+          frame never flashes a full cloud. Its head turns toward the cursor. It takes no clicks. */}
+      {figureIn && (
+        <motion.div
+          className="pointer-events-none absolute inset-0"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 2.4, ease: INTRO_EASE }}
+        >
+          <Suspense fallback={null}>
+            <ParticleAgent
+              state={agentState}
+              size={FIGURE_SIZE}
+              arrival={FIGURE_ARRIVAL}
+              className="absolute inset-0 text-accent opacity-60 dark:opacity-80"
+              // The dust draws edge to edge of the screen and from the top of the page (behind the header),
+              // so it drifts in from beyond the viewport with no box around it. The bottom edge sits
+              // mid-page, so it fades out instead of cutting off.
+              canvasClassName="-top-32 -bottom-24 left-1/2 w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_80%,transparent)]"
+            />
+          </Suspense>
+        </motion.div>
+      )}
 
-      <div className="max-w-xl">
-        <motion.p className="text-[clamp(26px,2.6vw,40px)] font-light text-muted" {...useEnter(0)}>
+      <Doodles shown={ready} />
+
+      <div className="relative mx-auto flex max-w-4xl flex-col items-center text-center">
+        <motion.p className="text-[clamp(22px,2.4vw,36px)] font-light text-muted" {...useEnter(TEXT.greeting)}>
           Hi, I am
         </motion.p>
-        <Name />
-        <motion.p className="mt-3 font-montserrat text-base text-muted italic sm:text-right sm:text-lg" {...useEnter(0.38, 8)}>
-          {ROLE}
-        </motion.p>
+        {/* The name block shrinks to the name's width, so the role lines up with the right edge of "Wajee." */}
+        <div className="flex flex-col items-end">
+          <Name />
+          <motion.p className="mt-7 font-montserrat text-base text-muted italic sm:text-lg" {...useEnter(TEXT.role, 8)}>
+            {ROLE}
+          </motion.p>
+        </div>
 
         <motion.p
-          className="mt-10 max-w-lg font-montserrat text-base leading-relaxed text-muted sm:text-lg"
-          {...useEnter(0.46, 10)}
+          className="mt-8 max-w-xl font-montserrat text-base leading-relaxed text-muted sm:text-lg"
+          {...useEnter(TEXT.intro, 10)}
         >
           {INTRO}
         </motion.p>
 
-        <motion.div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" {...useEnter(0.53, 10)}>
-          <ShimmerButton
-            href="#work"
-            background="#1a1a1a"
-            shimmerColor="#ff7bca"
-            shimmerDuration="3s"
-            className="min-h-11 gap-2 py-0 font-montserrat text-sm font-semibold"
-          >
-            See My Work
-            <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
-          </ShimmerButton>
-          {/* A curly arrow pointing back at the button */}
+        <motion.div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4" {...useEnter(TEXT.actions, 10)}>
+          <span className="relative">
+          {/* A curly arrow swooping in toward the button from the upper left */}
           <Doodle
             src={curlyArrow}
-            shown={shown}
-            delay={0.7}
-            flip
-            className="relative -mt-8 -ml-4 hidden w-14 text-ink sm:block"
+            shown={ready}
+            delay={ACT.TEXT + TEXT.actions + 0.4}
+            className="top-[-70%] right-[calc(100%+6px)] hidden w-14 text-ink sm:block"
           />
+          {/* Outline button with the same letter flip as Let's Talk; the side arrow flips last, into a down arrow (it scrolls down the page) */}
+          <a
+            href="#work"
+            aria-label="See My Work"
+            className="group inline-flex min-h-11 items-center rounded-lg border border-ink/20 px-6 py-3 font-montserrat text-sm font-semibold text-ink transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-ink/40 hover:bg-ink/[0.04] focus-visible:border-ink/40 focus-visible:bg-ink/[0.04]"
+          >
+            <FlipText text="See My Work" icon={<ArrowRight size={16} />} hoverIcon={<ArrowDown size={16} />} />
+          </a>
+          </span>
         </motion.div>
 
-        <motion.div className="mt-12" {...useEnter(0.59, 10)}>
+        <motion.div className="mt-12 flex flex-col items-center" {...useEnter(TEXT.socials, 10)}>
           <p className="font-semibold">
             Socials<span className="text-accent">.</span>
           </p>
-          <ul className="mt-3 flex items-center gap-2">
+          <ul className="mt-3 flex items-center justify-center gap-2">
             {SOCIALS.map(({ label, href, icon }) => (
               <li key={label}>
                 <a
@@ -213,8 +242,6 @@ function Hero() {
           </ul>
         </motion.div>
       </div>
-
-      <Scene shown={shown} />
     </div>
   )
 }
