@@ -2,66 +2,92 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <!-- Tab icon: the split-window logo. SVG for modern browsers (follows dark mode); ICO and PNG as fallbacks. -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="192x192" href="/web-app-manifest-192x192.png" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Shayeed Wajee - Software & AI Engineer | RAG & AI Apps</title>
-    <meta name="description" content="Shayeed Wajee is a Software & AI Engineer building RAG systems, AI agents and full-stack SaaS with React, TypeScript, Python and Laravel. See projects and get in touch." />
+    <meta name="description" content="Shayeed Wajee, Software & AI Engineer building RAG systems, AI agents and full-stack SaaS with React, TypeScript, Python and Laravel. Projects and contact." />
     <meta name="author" content="Shayeed Wajee" />
-    <meta name="theme-color" content="#1a1a1a" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <!-- Browser chrome matches the page: cream in light mode, near-black in dark. -->
+    <meta name="theme-color" content="#fff4ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#140e12" media="(prefers-color-scheme: dark)" />
     <!-- VITE_SITE_URL is set in .env: search engines and link previews need the full live address. -->
     <link rel="canonical" href="%VITE_SITE_URL%/" />
 
     <!-- Link previews (LinkedIn, WhatsApp, X, Slack…) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Shayeed Wajee" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Shayeed Wajee — Software & AI Engineer" />
     <meta property="og:description" content="I build RAG systems, AI agents and full-stack SaaS with React, TypeScript, Python and Laravel." />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
-    <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Shayeed Wajee, Software & AI Engineer" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Shayeed Wajee — Software & AI Engineer" />
     <meta name="twitter:description" content="I build RAG systems, AI agents and full-stack SaaS with React, TypeScript, Python and Laravel." />
-    <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Shayeed Wajee, Software & AI Engineer" />
 
-    <!-- Tells Google who this site is about (helps searches for your name). -->
+    <!--
+      Tells Google who this site is about (helps searches for your name). One graph: the page is a
+      ProfilePage (Google's type for a person's own profile) whose main entity is the Person; the
+      WebSite names the whole site. Linked by @id so they read as one thing.
+    -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Shayeed Wajee",
-        "url": "%VITE_SITE_URL%/",
-        "image": "%VITE_SITE_URL%/og-image.png",
-        "jobTitle": "Software & AI Engineer",
-        "email": "mailto:shaheedwajee@gmail.com",
-        "sameAs": ["https://linkedin.com/in/shayeed-wajee", "https://github.com/wajeeNPC"],
-        "knowsAbout": [
-          "Retrieval-Augmented Generation (RAG)",
-          "AI agents",
-          "LangChain",
-          "LangGraph",
-          "Python",
-          "FastAPI",
-          "React",
-          "TypeScript",
-          "Next.js",
-          "Laravel",
-          "Full-stack SaaS development"
+        "@graph": [
+          {
+            "@type": "ProfilePage",
+            "@id": "%VITE_SITE_URL%/#profile",
+            "url": "%VITE_SITE_URL%/",
+            "name": "Shayeed Wajee - Software & AI Engineer",
+            "inLanguage": "en",
+            "isPartOf": { "@id": "%VITE_SITE_URL%/#website" },
+            "mainEntity": { "@id": "%VITE_SITE_URL%/#person" }
+          },
+          {
+            "@type": "Person",
+            "@id": "%VITE_SITE_URL%/#person",
+            "name": "Shayeed Wajee",
+            "url": "%VITE_SITE_URL%/",
+            "image": "%VITE_SITE_URL%/og-image.jpg",
+            "jobTitle": "Software & AI Engineer",
+            "description": "Software & AI Engineer building RAG systems, AI agents and full-stack SaaS.",
+            "email": "mailto:shaheedwajee@gmail.com",
+            "sameAs": ["https://linkedin.com/in/shayeed-wajee", "https://github.com/wajeeNPC"],
+            "knowsAbout": [
+              "Retrieval-Augmented Generation (RAG)",
+              "AI agents",
+              "LangChain",
+              "LangGraph",
+              "Python",
+              "FastAPI",
+              "React",
+              "TypeScript",
+              "Next.js",
+              "Laravel",
+              "Full-stack SaaS development"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "%VITE_SITE_URL%/#website",
+            "name": "Shayeed Wajee - Software & AI Engineer",
+            "url": "%VITE_SITE_URL%/",
+            "inLanguage": "en",
+            "publisher": { "@id": "%VITE_SITE_URL%/#person" }
+          }
         ]
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Shayeed Wajee - Software & AI Engineer",
-        "url": "%VITE_SITE_URL%/"
       }
     </script>
     <script>
@@ -75,9 +101,173 @@
         document.documentElement.dataset.theme = theme
       })()
     </script>
+    <!--
+      Page loader. Inline so it paints with the first byte, before any JavaScript arrives.
+      CSS keeps the logo tracing while the bundle loads; src/lib/loader.ts plays the exit with GSAP.
+
+      The screen is two panels cut on the logo's own slant (slope -0.3125, through the centre).
+      Each panel carries its half of the mark, so on exit the logo and the page split apart together.
+      Panels are 300vw wide (centred) so they can slide sideways without showing an edge.
+    -->
+    <style>
+      html.is-loading { overflow: hidden; }
+      #loader {
+        --loader-bg: #fff4ea;
+        --loader-ink: #1a1a1a;
+        /* Half the cut's drop across a 300vw panel: 0.3125 × 150vw */
+        --loader-drop: 46.875vw;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        overflow: hidden;
+      }
+      [data-theme="dark"] #loader { --loader-bg: #140e12; --loader-ink: #f6edef; }
+      #loader .loader-panel {
+        position: absolute;
+        top: 0;
+        left: -100vw;
+        width: 300vw;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        background: var(--loader-bg);
+        will-change: transform;
+      }
+      /* The site's paper grain (same tile and strength as body::before in src/index.css), so the halves match the page they reveal. */
+      #loader .loader-panel::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('/grain.webp') repeat 0 0 / 256px 256px;
+        opacity: 0.12;
+        pointer-events: none;
+      }
+      [data-theme="dark"] #loader .loader-panel::before { filter: invert(1); opacity: 0.06; }
+      /* 1px overlap on the top panel so no hairline of the page shows along the seam. */
+      #loader .loader-top {
+        clip-path: polygon(0 0, 100% 0, 100% calc(50% - var(--loader-drop) + 1px), 0 calc(50% + var(--loader-drop) + 1px));
+      }
+      #loader .loader-bottom {
+        clip-path: polygon(0 calc(50% + var(--loader-drop)), 100% calc(50% - var(--loader-drop)), 100% 100%, 0 100%);
+      }
+      /* position: relative so the logo paints above the grain layer, not under it. */
+      #loader svg { position: relative; width: clamp(88px, 14vw, 132px); height: auto; overflow: visible; }
+      #loader path { fill: none; stroke-width: 6.2; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+      #loader .loader-ink { stroke: var(--loader-ink); }
+      #loader .loader-trace { animation: loader-trace 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+      #loader .loader-trace.loader-ink { animation-delay: 0.22s; }
+      #loader .loader-sr {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+      }
+      /* Draw in, hold, then wipe away from the start: the stroke chases itself around the window. */
+      @keyframes loader-trace {
+        0% { stroke-dashoffset: 1; }
+        45%, 55% { stroke-dashoffset: 0; }
+        100% { stroke-dashoffset: -1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader .loader-trace { animation: none; }
+        #loader path { stroke-dashoffset: 0; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="loader" role="status" aria-live="polite">
+      <!--
+        The split-window mark, one half per panel: gradient top-left, ink bottom-right.
+        Both SVGs share a viewBox and are centred, so the halves line up into one logo.
+      -->
+      <div class="loader-panel loader-top">
+        <svg viewBox="34 34 96 88" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="loader-grad" gradientUnits="userSpaceOnUse" x1="40" y1="44" x2="123" y2="72">
+              <stop offset="0" stop-color="#ffc56f" />
+              <stop offset="0.55" stop-color="#ff7bca" />
+              <stop offset="1" stop-color="#f22fb0" />
+            </linearGradient>
+            <clipPath id="loader-cut-top"><polygon points="0,0 160,0 160,52.57 0,102.57" /></clipPath>
+          </defs>
+          <g clip-path="url(#loader-cut-top)">
+            <path class="loader-trace" pathLength="1" stroke="url(#loader-grad)"
+              d="M47.1 110V55.05A8 8 0 0 1 55.1 47.05H111.75A8 8 0 0 1 119.75 55.05V80" />
+          </g>
+        </svg>
+      </div>
+      <div class="loader-panel loader-bottom">
+        <svg viewBox="34 34 96 88" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="loader-cut-bottom"><polygon points="0,104.98 160,54.98 160,160 0,160" /></clipPath>
+          </defs>
+          <g clip-path="url(#loader-cut-bottom)">
+            <path class="loader-trace loader-ink" pathLength="1"
+              d="M116.35 56V101.4A8 8 0 0 1 108.35 109.4H51.6A8 8 0 0 1 43.6 101.4V82" />
+          </g>
+        </svg>
+      </div>
+      <span class="loader-sr">Loading Shayeed Wajee's portfolio</span>
+    </div>
+    <script>document.documentElement.classList.add('is-loading')</script>
+    <!--
+      The page's own words, in the HTML itself, for crawlers and AI tools that don't run JavaScript
+      (the site is drawn by React, so without this they would see only the loader). React replaces
+      all of it on load, so visitors never see it; it says the same things the page does.
+      Keep it in step with src/data (site, projects) when those change.
+    -->
+    <div id="root">
+      <header>
+        <a href="/">Wajee.</a>
+        <nav aria-label="Sections">
+          <a href="#about">About</a> <a href="#sites">Sites</a> <a href="#work">Work</a>
+          <a href="#lab">Lab</a> <a href="#blog">Blog</a> <a href="#contact">Contact</a>
+        </nav>
+      </header>
+      <main>
+        <section id="about">
+          <p>Hi, I am</p>
+          <h1>Shayeed Wajee, Software &amp; AI Engineer</h1>
+          <p>
+            From the first line of code to the last pixel, I build full-stack platforms and intelligent systems
+            that solve real problems, not just demos.
+          </p>
+        </section>
+        <section aria-label="Proof">
+          <h2>Proof, not just promises.</h2>
+          <ul>
+            <li>2+ years experience</li>
+            <li>90+ tables in one database</li>
+            <li>2 platforms shipped</li>
+          </ul>
+        </section>
+        <section id="skills">
+          <h2>Skills &amp; technologies.</h2>
+          <p>
+            The stack I ship with, from model to database: React, TypeScript, Next.js, Astro, Tailwind CSS,
+            Three.js and GSAP; Laravel, FastAPI, Python and Sanity; LangGraph, LangChain, RAG and evals;
+            OpenAI, Hugging Face, Claude and Ollama; MySQL, Supabase, Chroma and Redis.
+          </p>
+        </section>
+        <section id="work">
+          <h2>Selected work.</h2>
+          <ul>
+            <li><h3>MSME Loan RAG</h3><p>Citation-backed answers on Sri Lankan SME loan schemes. 11 setups tested to find what actually improves a RAG system.</p></li>
+            <li><h3>LocoPick</h3><p>Marketing site for a white-label courier platform: a scroll-driven 3D truck journey, a live rebrand demo, and content the client edits in Sanity.</p></li>
+            <li><h3>Paarra</h3><p>Multi-tenant AI SaaS with a LangGraph engine, RAG on Supabase vectors and multimodal input.</p></li>
+            <li><h3>RealterCRM</h3><p>Real-estate and facilities CRM on a 90+ table schema, with queued lead imports and live updates.</p></li>
+          </ul>
+        </section>
+        <section id="contact">
+          <h2>Let's collaborate.</h2>
+          <p>Open to AI projects that stretch what I know. Say hi.</p>
+          <ul>
+            <li><a href="mailto:shaheedwajee@gmail.com">Email</a></li>
+            <li><a href="https://linkedin.com/in/shayeed-wajee">LinkedIn</a></li>
+            <li><a href="https://github.com/wajeeNPC">GitHub</a></li>
+            <li><a href="/Wajee_CV.pdf">CV (PDF)</a></li>
+          </ul>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

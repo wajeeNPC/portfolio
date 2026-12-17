@@ -150,6 +150,26 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/*
+ * Paper grain over the whole site, from the Figma texture (public/grain.webp: a 512px tile cut from the
+ * export and compressed to ~29 KB, shown at 256px so it stays crisp on retina screens). One fixed layer
+ * behind the content: it doesn't scroll, so it never repaints. Black grain on the cream page; in dark mode
+ * it's inverted to light grain and turned down. The loader in index.html uses the same tile.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/grain.webp') repeat 0 0 / 256px 256px;
+  opacity: 0.12;
+}
+[data-theme="dark"] body::before {
+  filter: invert(1);
+  opacity: 0.06;
+}
+
 /* While the smooth cursor is on, hide the native one everywhere, including links and buttons. */
 .smooth-cursor,
 .smooth-cursor * {
@@ -161,9 +181,65 @@ body {
   outline-offset: 3px;
 }
 
+/*
+ * Letter-flip label (components/ui/flip-text.tsx). Both copies share one grid cell. On the group's
+ * hover (real pointers only) or keyboard focus, the resting letters flip forward and fall out while
+ * the new ones fall in from above, staggered by --i, the icon last. Transitions, so hover-out reverses.
+ */
+.flip-text {
+  display: inline-grid;
+  white-space: nowrap;
+}
+.flip-layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 300px;
+}
+.flip-l {
+  display: inline-block;
+  white-space: pre;
+  transition:
+    transform 450ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: calc(var(--i) * 18ms);
+}
+.flip-l.flip-icon {
+  display: inline-flex;
+  margin-left: 0.5rem;
+}
+.flip-in .flip-l {
+  opacity: 0;
+  transform: translateY(-0.7em) rotateX(90deg);
+}
+.group:focus-visible .flip-out .flip-l {
+  opacity: 0;
+  transform: translateY(0.7em) rotateX(-90deg);
+}
+.group:focus-visible .flip-in .flip-l {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .flip-out .flip-l {
+    opacity: 0;
+    transform: translateY(0.7em) rotateX(-90deg);
+  }
+  .group:hover .flip-in .flip-l {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* A plain swap: no flip, no stagger. */
+  .flip-l {
+    transition-delay: 0s !important;
   }
 
   *,

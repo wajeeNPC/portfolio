@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { Check, Mail, MessageSquare, Send, User, type IconComponent } from '../../icons'
 import { SITE } from '../../data/site'
 import { RainbowButton } from '../ui/rainbow-button'
+import RevealHeading from '../ui/reveal-heading'
 import linkedin from '../../assets/icons/linkedin.svg'
 import github from '../../assets/icons/github.svg'
 import gmail from '../../assets/icons/gmail.svg'
@@ -19,7 +20,7 @@ const LINKS = [
 const STRIPS = 11
 
 const FIELD =
-  'w-full rounded-xl border border-line bg-background px-3.5 py-2.5 font-montserrat text-sm text-ink outline-none transition-colors placeholder:text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/20'
+  'w-full rounded-xl border border-line bg-transparent px-3.5 py-2.5 font-montserrat text-sm text-ink outline-none transition-colors placeholder:text-muted/60 focus:border-ink/40'
 
 // Web3Forms access key (free, from web3forms.com), set in portfolio/.env.local as VITE_WEB3FORMS_KEY.
 // Without it, Send falls back to opening the visitor's email app.
@@ -108,10 +109,8 @@ function ContactCard() {
       </div>
 
       {/* Right: the form */}
-      <div className="bg-surface p-8 md:p-12">
-        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
-          Let's collaborate<span className="text-accent">.</span>
-        </h2>
+      <div className="p-8 md:p-12">
+        <RevealHeading text="Let's collaborate" className="text-3xl font-semibold tracking-tight md:text-4xl" />
         <p className="mt-2 font-montserrat text-[15px] text-muted">Open to AI projects that stretch what I know. Say hi.</p>
 
         <form onSubmit={onSubmit} onChange={() => status !== 'sending' && setStatus('idle')} className="mt-8 space-y-4">
@@ -192,7 +191,7 @@ function ContactCard() {
                   rel="noreferrer"
                   aria-label={label}
                   title={label}
-                  className="grid size-10 place-items-center rounded-full border border-line bg-background transition-transform hover:-translate-y-0.5"
+                  className="grid size-10 place-items-center rounded-full border border-line bg-transparent transition-transform hover:-translate-y-0.5"
                 >
                   <img
                     src={icon}

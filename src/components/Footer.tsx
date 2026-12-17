@@ -61,6 +61,10 @@ function Footer({ page }: { page: string }) {
       {/* The hero's gradient, stretched wide and rising from the bottom */}
       <Gradient className="pointer-events-none absolute -bottom-[45%] left-1/2 -z-10 h-[120%] w-[max(160vw,1400px)] -translate-x-1/2 opacity-90 dark:opacity-40" />
 
+      {/* Where the particle figure stands at the end of the page: bottom right, rising from the bottom
+          edge (components/stage/FigureStage), cycling through what it can do. */}
+      <div data-figure="footer" aria-hidden="true" className="pointer-events-none absolute right-[8%] bottom-0 h-[58%] w-[34%]" />
+
       {/* Links, on the gradient */}
       <div className={page}>
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.5fr] lg:gap-8">

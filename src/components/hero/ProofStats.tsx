@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react'
 import NumberTicker from './NumberTicker'
+import RevealHeading from '../ui/reveal-heading'
 
 const STATS = [
   { value: '+2', label: 'Years experience' },
@@ -12,9 +13,7 @@ function ProofStats() {
   const reduceMotion = useReducedMotion()
   return (
     <div className="text-center">
-      <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
-        Proof, not just promises<span className="text-accent">.</span>
-      </h2>
+      <RevealHeading text="Proof, not just promises" className="text-2xl font-semibold tracking-tight md:text-3xl" />
       <ul className="mt-12 grid gap-10 sm:grid-cols-3">
         {STATS.map((stat, i) => (
           <motion.li

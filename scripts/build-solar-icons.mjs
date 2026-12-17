@@ -24,6 +24,8 @@ const ICONS = {
   Copy: 'copy-linear',
   Download: 'download-minimalistic-linear',
   ArrowRight: 'arrow-right-linear',
+  ArrowDown: 'arrow-down-linear',
+  Settings: 'settings-linear',
   ChevronLeft: 'alt-arrow-left-linear',
   ChevronRight: 'alt-arrow-right-linear',
   X: 'close-circle-linear',
