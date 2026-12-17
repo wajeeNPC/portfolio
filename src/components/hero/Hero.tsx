@@ -2,8 +2,6 @@ import { motion, useReducedMotion } from 'motion/react'
 import { ArrowDown, ArrowRight } from '../../icons'
 import { SITE } from '../../data/site'
 import { useLoaderDone } from '../../hooks/useLoaderDone'
-import { useAgentState } from '../../lib/agent-state'
-import { lazy, Suspense, useEffect, useState } from 'react'
 import { INTRO as ACT, INTRO_DURATION, INTRO_EASE } from '../../lib/intro-timeline'
 import FlipText from '../ui/flip-text'
 import Doodle from '../ui/doodle'
@@ -21,16 +19,6 @@ import linkedin from '../../assets/icons/linkedin.svg'
 import github from '../../assets/icons/github.svg'
 import gmail from '../../assets/icons/gmail.svg'
 import whatsapp from '../../assets/icons/whatsapp.svg'
-
-// The particle figure is WebGL plus a large shader: its own chunk, fetched while the loader is up and
-// mounted when it lifts, so it never weighs on first paint.
-const ParticleAgent = lazy(() => import('../ui/particle-agent'))
-
-/** How tall the particle figure is, as a share of the hero's height. 0.8 = the normal size; 1 = larger (testing). */
-const FIGURE_SIZE = 1
-
-/** Seconds the dust takes to gather into the figure. Higher = slower. 0 = the component's original quick snap. */
-const FIGURE_ARRIVAL = 3.2
 
 const ROLE = SITE.title
 const INTRO =
@@ -61,18 +49,6 @@ function useEnter(delay: number, distance = 14) {
     animate: ready ? { opacity: 1, y: 0 } : hidden,
     transition: { duration: INTRO_DURATION, ease: INTRO_EASE, delay: reduceMotion ? 0 : ACT.TEXT + delay },
   }
-}
-
-/** True `seconds` after `start` turns true (at once under reduced motion). */
-function useAfter(start: boolean, seconds: number) {
-  const reduceMotion = useReducedMotion()
-  const [done, setDone] = useState(false)
-  useEffect(() => {
-    if (!start || done) return
-    const id = setTimeout(() => setDone(true), reduceMotion ? 0 : seconds * 1000)
-    return () => clearTimeout(id)
-  }, [start, done, seconds, reduceMotion])
-  return done
 }
 
 /**
@@ -150,35 +126,11 @@ function Doodles({ shown }: { shown: boolean }) {
  */
 function Hero() {
   const ready = useLoaderDone()
-  const agentState = useAgentState() // picked from the header's settings cog
-  // Act 2: the figure joins once the header has settled.
-  const figureIn = useAfter(ready, ACT.FIGURE)
   return (
     <div className="relative grid place-items-center py-10 lg:min-h-[calc(100svh-7rem)]">
-      {/* The particle figure stands behind the headline in the accent pink. Its grains start as loose dust
-          and gather into the bust; the dust itself eases up from nothing over that time, so the first
-          frame never flashes a full cloud. Its head turns toward the cursor. It takes no clicks. */}
-      {figureIn && (
-        <motion.div
-          className="pointer-events-none absolute inset-0"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 2.4, ease: INTRO_EASE }}
-        >
-          <Suspense fallback={null}>
-            <ParticleAgent
-              state={agentState}
-              size={FIGURE_SIZE}
-              arrival={FIGURE_ARRIVAL}
-              className="absolute inset-0 text-accent opacity-60 dark:opacity-80"
-              // The dust draws edge to edge of the screen and from the top of the page (behind the header),
-              // so it drifts in from beyond the viewport with no box around it. The bottom edge sits
-              // mid-page, so it fades out instead of cutting off.
-              canvasClassName="-top-32 -bottom-24 left-1/2 w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_80%,transparent)]"
-            />
-          </Suspense>
-        </motion.div>
-      )}
+      {/* Where the particle figure stands in the hero: centred behind the headline. The figure itself lives
+          on the page-wide stage (components/stage/FigureStage), which carries it on to the next sections. */}
+      <div data-figure="hero" aria-hidden="true" className="pointer-events-none absolute inset-0" />
 
       <Doodles shown={ready} />
 

@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { HUG_CUT, UNITS_PER_SLOT, type Rig } from '../../lib/figure-rig'
 
 /* ───────────────────────────── Shapes ───────────────────────────── */
 
@@ -360,8 +361,6 @@ type FigureState =
   /** Sending something out: particles stream off both sides of the head. */
   | 'streaming'
 
-/** Figure units below its centre where the body is cut off to make the hug's frame. */
-const HUG_CUT = -0.72
 /** Brightness of the frame's grains. */
 const HUG_GAIN = 1
 
@@ -418,6 +417,9 @@ uniform vec3 uHugFlow;  // x: how much the frame is moving, 0 still..1 flowing; 
 uniform float uPx;      // one CSS pixel, in shape units
 uniform float uDpr;
 uniform float uDensity; // light per grain; less when the figure is drawn small
+uniform float uScatter; // 0 the figure, 1 broken up into dust spread over the whole canvas
+uniform float uWarp;    // teleport: 0 the figure, 1 beamed away up a thin column of light
+uniform float uSpin;    // the whole figure turned in the screen's plane, radians, counter-clockwise
 
 varying float vAlpha;
 varying vec3 vColor;
@@ -911,12 +913,35 @@ void main() {
   hugP = mix(hugP, scanP, scanW);
   screen = mix(screen, hugP, hugW);
 
+  // TELEPORT. The body is drawn in to a thin column through its middle and shot up it, top first,
+  // flaring as it goes and gone by the end. Run backwards it beams down: the grains drop out of the
+  // column and widen back into the body, bottom last.
+  float rise = clamp((aPos.y + 1.1) / 2.2, 0.0, 1.0);
+  float tw = clamp(uWarp * 1.6 - (1.0 - rise) * 0.45 - aSeed.z * 0.15, 0.0, 1.0);
+  tw = tw * tw * (3.0 - 2.0 * tw);
+  screen.x *= 1.0 - 0.97 * tw;
+  screen.y += tw * tw * (0.6 + 2.6 * aSeed.x);
+
+  // SPIN. Lay the whole figure over in the screen's plane (after the beam, so it shoots out along the
+  // figure's own up). The hug's frame is screen-aligned and is never spun.
+  float cs = cos(uSpin);
+  float ss = sin(uSpin);
+  screen = mix(vec2(cs * screen.x - ss * screen.y, ss * screen.x + cs * screen.y), screen, hugW);
+
   // POINTER. Particles part around the cursor and light up near it.
   vec2 away = screen - uPointer.xy;
   float near = exp(-dot(away, away) * 14.0) * uPointer.z * (1.0 - isLimb);
   screen += normalize(away + 0.0001) * near * 0.09;
 
-  gl_Position = vec4(uCenter + screen * uScale, 0.0, 1.0);
+  // SCATTER. The figure comes apart into dust spread over the whole canvas, grain by grain (each has
+  // its own turn), each curving a little on its way out; run backwards, the dust gathers into the body.
+  float sc = clamp(uScatter * 1.6 - aSeed.z * 0.6, 0.0, 1.0);
+  sc = sc * sc * (3.0 - 2.0 * sc);
+  vec2 bodyAt = uCenter + screen * uScale;
+  vec2 dustAt = (aSeed.xy * 2.0 - 1.0) * 0.97 + drift.xy * 0.015;
+  vec2 path = dustAt - bodyAt;
+  vec2 swirl = vec2(-path.y, path.x) * sin(sc * 3.1416) * 0.18;
+  gl_Position = vec4(mix(bodyAt, dustAt, sc) + swirl, 0.0, 1.0);
 
   // LIGHTING. A glossy solid: nearly clear where the surface faces the
   // viewer, bright along the rim where it turns away, with one soft key light
@@ -1015,6 +1040,12 @@ void main() {
   float fxSize = uDpr * (1.0 + 0.8 * aSeed.y);
   gl_PointSize = mix(bodySize, max(bodySize, fxSize), isHand * max(max(lineW, ringW), dusty));
   gl_PointSize = mix(gl_PointSize, fxSize, hugW);
+  // As dust, every grain is a fine, even speck, shading or not.
+  gl_PointSize = mix(gl_PointSize, fxSize, sc);
+  light = mix(light, 0.22 + 0.4 * aSeed.y, sc);
+  // In the beam a grain flares, then goes out.
+  light = light * (1.0 - tw) + tw * (1.0 - tw) * 3.2;
+  gl_PointSize = mix(gl_PointSize, fxSize, tw);
   vAlpha = clamp(light, 0.0, 1.0);
 }
 `
@@ -1103,99 +1134,7 @@ interface PointerState {
   on: boolean
 }
 
-/**
- * Where the figure stands, how big it is, and what its arms are doing.
- *
- * EVERY POSITION IS IN CSS PIXELS OF THE CANVAS. The engine converts them to
- * its own units each frame, so a page can aim a hand at an element just by
- * measuring it. Weights run 0..1 and are meant to be eased by the page: the
- * engine draws exactly what it is given.
- *
- * Arms are named by the side of the screen they are on: `r` is the arm on
- * the viewer's right, `l` the one on the left.
- */
-interface Rig {
-  /** The figure's centre, and how many pixels one unit (a head) spans. */
-  x: number
-  y: number
-  u: number
-  /** Extra head turn, in radians, on top of the state's own pose. */
-  yaw: number
-  pitch: number
-  roll: number
-  /**
-   * A rectangle the figure is BEHIND: the bust is not drawn inside it while
-   * `occOn` is 1. Arms with `occlude` set are hidden inside it too, except in
-   * a band `occInset` pixels wide along its edges — which is where hands
-   * wrap round it without reaching anything written on it.
-   */
-  occL: number
-  occT: number
-  occR: number
-  occB: number
-  occOn: number
-  occInset: number
-  /**
-   * THE HUG. At `hug` 1 the figure's chest has poured out round the
-   * rectangle `hug{L,T,R,B}` as a frame of dust, growing from the top
-   * middle; stand the figure with its cut line (`HUG_CUT` units below its
-   * centre) on the rectangle's top edge and it sits on what it holds.
-   * `hugScan` 0..1 draws a line across the rectangle at `hugScanY`.
-   * `hugFlow` 0 holds the frame still (typing), 1 lets it flow (working);
-   * `hugRad` is its corner radius in pixels, to match what it holds.
-   */
-  hug: number
-  hugL: number
-  hugT: number
-  hugR: number
-  hugB: number
-  hugScan: number
-  hugScanY: number
-  hugFlow: number
-  hugRad: number
-  rReach: number
-  rHx: number
-  rHy: number
-  rBend: number
-  rEx: number
-  rEy: number
-  rLine: number
-  rRing: number
-  rRectL: number
-  rRectT: number
-  rRectR: number
-  rRectB: number
-  rDust: number
-  rWarm: number
-  rOcclude: number
-  lReach: number
-  lHx: number
-  lHy: number
-  lBend: number
-  lEx: number
-  lEy: number
-  lLine: number
-  lRing: number
-  lRectL: number
-  lRectT: number
-  lRectR: number
-  lRectB: number
-  lDust: number
-  lWarm: number
-  lOcclude: number
-}
-
-/*
- * Rig fields, per arm (prefix `r` or `l`):
- *   Reach    0 hanging at the side, 1 hand at (Hx, Hy)
- *   Bend     how far the elbow bows out, as a fraction of the arm's length
- *   Line     0..1: the hand's grains run out to (Ex, Ey) as a line
- *   Ring     0..1: they ring the rectangle Rect{L,T,R,B}, starting at its
- *            left middle and going round
- *   Dust     0..1: some of them drift off the hand and fade
- *   Warm     0..1: the hand's grains turn from the tint to a warm amber
- *   Occlude  0..1: the arm is hidden behind the `occ` rectangle too
- */
+// The Rig (where the figure stands and what its arms and body do) is in lib/figure-rig.
 
 interface MouthShape {
   open: number
@@ -1224,6 +1163,13 @@ interface Options {
    * quick snap; a few seconds lets the dust drift together slowly before it locks into shape.
    */
   arrival?: number
+  /**
+   * 0..1: how far the figure has come apart into dust (1 = dust over the whole canvas). Read every
+   * frame. As it rises the figure's own motion freezes, so it breaks up as a still body.
+   */
+  scatter?: { readonly current: number }
+  /** 0..1, read every frame: teleport. 1 = beamed away up a column of light; ease back to 0 to beam in. */
+  warp?: { readonly current: number }
 }
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
@@ -1237,7 +1183,10 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
 
 /** Returns null where WebGL is unavailable; the page stands without it. */
-function createFigure(canvas: HTMLCanvasElement, { reduced, pointer, level, rig, mouth, arrival = 0 }: Options): FigureEngine | null {
+function createFigure(
+  canvas: HTMLCanvasElement,
+  { reduced, pointer, level, rig, mouth, arrival = 0, scatter, warp }: Options,
+): FigureEngine | null {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true })
   if (!gl) return null
 
@@ -1368,6 +1317,9 @@ function createFigure(canvas: HTMLCanvasElement, { reduced, pointer, level, rig,
   const uPx = uniform('uPx')
   const uDpr = uniform('uDpr')
   const uDensity = uniform('uDensity')
+  const uScatter = uniform('uScatter')
+  const uWarp = uniform('uWarp')
+  const uSpin = uniform('uSpin')
   const patternNames = Object.keys(PATTERNS) as PatternState[]
   const patternUniforms = patternNames.map((name) => uniform(PATTERNS[name]))
   /** Current weight of each pattern, eased toward 1 for the active state. */
@@ -1500,7 +1452,10 @@ function createFigure(canvas: HTMLCanvasElement, { reduced, pointer, level, rig,
     gl.clear(gl.COLOR_BUFFER_BIT)
     place()
     gl.uniform1f(uTime, time)
+    gl.uniform1f(uScatter, clamp(scatter?.current ?? 0, 0, 1))
+    gl.uniform1f(uWarp, clamp(warp?.current ?? 0, 0, 1))
     const r = rig?.current
+    gl.uniform1f(uSpin, r?.spin ?? 0)
     // The head does most of the looking; the shoulders follow a little.
     gl.uniform2f(uHead, headYaw + lookX * 0.5 * follow + (r?.yaw ?? 0), headPitch + lookY * 0.24 * follow + (r?.pitch ?? 0))
     gl.uniform2f(
@@ -1526,7 +1481,8 @@ function createFigure(canvas: HTMLCanvasElement, { reduced, pointer, level, rig,
   const tick = (now: number) => {
     const dt = Math.min(0.033, (now - last) / 1000)
     last = now
-    time += dt
+    // Breaking up, the figure freezes: its clock slows to a crawl, so the dust leaves a still body.
+    time += dt * Math.max(0.12, 1 - clamp(scatter?.current ?? 0, 0, 1) * 3)
     hugPhase += dt * clamp(rig?.current?.hugFlow ?? 0, 0, 1)
     step(dt)
     draw()
@@ -1638,9 +1594,6 @@ function cssColorToRgb(color: string): Vec3 {
 
 export type ParticleAgentState = Exclude<FigureState, 'halo'>
 
-/** How many shape units of height the figure's box holds; the bust is ~2.1. */
-const UNITS_PER_SLOT = 2.25
-
 export interface ParticleAgentProps {
   /** What the agent is doing. Changes cross-fade. Default "idle". */
   state?: ParticleAgentState
@@ -1666,6 +1619,15 @@ export interface ParticleAgentProps {
    * box stops clipping. Default: the canvas fills the box exactly.
    */
   canvasClassName?: string
+  /**
+   * Drive the figure from the page: where it stands, its size and what it holds (see lib/figure-rig).
+   * Read every frame; while set it replaces the centred slot.
+   */
+  rig?: { readonly current: Rig | null }
+  /** 0..1, read every frame: how far the figure has come apart into dust over its canvas. */
+  scatter?: { readonly current: number }
+  /** 0..1, read every frame: teleport. 1 = beamed away up a column of light; ease back to 0 to beam in. */
+  warp?: { readonly current: number }
 }
 
 export function ParticleAgent({
@@ -1676,6 +1638,9 @@ export function ParticleAgent({
   size = 0.8,
   arrival = 0,
   canvasClassName,
+  rig,
+  scatter,
+  warp,
 }: ParticleAgentProps) {
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -1685,6 +1650,10 @@ export function ParticleAgent({
   const loudness = useRef(0)
   // Read once, at creation: arrival only matters for the first gathering.
   const arrivalRef = useRef(arrival)
+  // Same for the rig: the caller passes one ref for the component's life.
+  const rigRef = useRef(rig)
+  const scatterRef = useRef(scatter)
+  const warpRef = useRef(warp)
   const reduced = useReducedMotion()
 
   useEffect(() => {
@@ -1692,7 +1661,7 @@ export function ParticleAgent({
     const home = slot.current
     const box = root.current
     if (!el || !home || !box) return
-    const figure = createFigure(el, { reduced, pointer, level: loudness, arrival: arrivalRef.current })
+    const figure = createFigure(el, { reduced, pointer, level: loudness, arrival: arrivalRef.current, rig: rigRef.current, scatter: scatterRef.current, warp: warpRef.current })
     if (!figure) return
     engine.current = figure
 
@@ -1713,7 +1682,18 @@ export function ParticleAgent({
     const themeWatch = new MutationObserver(tint)
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
 
+    // With reduced motion there is no loop; a page-driven figure still has to follow the scroll.
+    let redraw = 0
+    const onScroll = () => {
+      cancelAnimationFrame(redraw)
+      redraw = requestAnimationFrame(() => figure.refresh())
+    }
+    const followScroll = reduced && (!!rigRef.current || !!scatterRef.current)
+    if (followScroll) window.addEventListener('scroll', onScroll, { passive: true })
+
     return () => {
+      if (followScroll) window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(redraw)
       observer.disconnect()
       themeWatch.disconnect()
       figure.destroy()

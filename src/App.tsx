@@ -4,6 +4,7 @@ import { isLoaderDone, onLoaderDone } from './lib/loader'
 import Gradient from './components/Gradient'
 import Navbar from './components/Navbar'
 import SideRail from './components/SideRail'
+import FigureStage from './components/stage/FigureStage'
 import Section, { SectionHeader } from './components/Section'
 import Hero from './components/hero/Hero'
 import ProofStats from './components/hero/ProofStats'
@@ -43,9 +44,12 @@ function App() {
       )}
       <Navbar />
       <SideRail />
+      {/* The particle figure: one fixed full-screen layer behind the content that the scroll carries from
+          section to section (hero → intro video). */}
+      <FigureStage />
 
-      {/* overflow-x-clip: the hero's particle canvas is 100vw wide, which includes the scrollbar, so it would
-          otherwise add a sliver of sideways scroll. clip (not hidden) keeps sticky and scroll behaviour intact. */}
+      {/* overflow-x-clip keeps wide decorations from adding sideways scroll; clip (not hidden) keeps sticky
+          and scroll behaviour intact. */}
       <main className="overflow-x-clip">
         <div className={PAGE}>
           <section id="about" className="scroll-mt-24 pt-4 pb-16">
@@ -57,7 +61,7 @@ function App() {
         <VideoReveal />
 
         <div className={PAGE}>
-          <section aria-label="Proof" className="py-16 md:py-24">
+          <section aria-label="Proof" data-figure="proof" className="py-16 md:py-24">
             <ProofStats />
           </section>
 

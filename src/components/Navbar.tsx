@@ -8,7 +8,6 @@ import { AnimatedThemeToggler } from './ui/animated-theme-toggler'
 import { ArrowRight, MessageCircle } from '../icons'
 import LogoMark from './ui/logo-mark'
 import FlipText from './ui/flip-text'
-import AgentSettings from './ui/agent-settings'
 
 const SECTION_IDS = NAV_ITEMS.map((item) => item.id)
 
@@ -75,8 +74,6 @@ function Navbar() {
         </ul>
 
         <motion.div className="flex items-center gap-1 justify-self-end" {...enter(0.6)}>
-          {/* Settings cog: choose what the hero's particle figure is doing */}
-          <AgentSettings />
           <AnimatedThemeToggler
             theme={theme}
             onThemeChange={setTheme}

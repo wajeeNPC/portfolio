@@ -120,21 +120,26 @@ function VideoReveal() {
   }
 
   return (
+    // One screen tall. The top 26% is left open for the particle figure, which teleports here from the hero
+    // and stands on the player's top edge (components/stage/FigureStage); the player fills the rest.
     <section
       aria-label="Intro video"
-      className="mx-auto w-full max-w-[1440px] overflow-x-clip px-5 pt-28 pb-16 md:px-10 lg:py-24"
+      className="mx-auto flex min-h-svh w-full max-w-[1440px] flex-col items-center justify-end overflow-x-clip px-5 pt-[26svh] pb-[6svh] md:px-10"
     >
       {/* Wrapper is exactly the player's size, so the doodles can sit around its edges */}
-      <div className={cn('relative mx-auto', portrait ? 'w-fit' : 'w-full max-w-[1120px]')}>
+      <div className="relative mx-auto w-fit">
         <VideoDoodles shown={doodlesShown} muted={started && muted} onUnmute={unmute} />
         <div
           ref={boxRef}
+          // The figure reads these: where to stand, and whether to hear the voice.
+          data-figure="intro"
+          data-playing={started && inView && !paused}
           className="relative isolate overflow-hidden rounded-[28px] bg-coal shadow-2xl shadow-black/10"
-          // Portrait: as tall as fits on screen (and never wider than a phone screen). Landscape: full width.
+          // Sized by height to fit the screen below the figure, in the video's own shape; never wider than
+          // the page (or 1120px landscape, 900px tall portrait).
           style={{
             aspectRatio: aspect,
-            height: portrait ? `min(80svh, 900px, calc((100vw - 2.5rem) / ${aspect}))` : undefined,
-            width: portrait ? undefined : '100%',
+            height: `min(68svh, calc((100vw - 5rem) / ${aspect}), ${portrait ? '900px' : `${Math.round(1120 / aspect)}px`})`,
           }}
         >
           {videoSrc ? (

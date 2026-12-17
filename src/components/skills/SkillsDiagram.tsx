@@ -57,7 +57,7 @@ function Node({
       onPointerLeave={(e) => e.pointerType === 'mouse' && onActivate(null)}
       onClick={() => onActivate(active ? null : id)}
       className={cn(
-        'relative flex cursor-default items-center gap-3 rounded-2xl border border-line bg-background py-2.5 pr-4 pl-3 shadow-sm shadow-black/[0.03] transition-[opacity,border-color] duration-300 lg:w-full',
+        'relative flex cursor-default items-center gap-3 rounded-2xl border border-line bg-transparent py-2.5 pr-4 pl-3 transition-[opacity,border-color] duration-300 lg:w-full',
         active && 'border-accent/50',
         dimmed && 'opacity-35',
       )}
